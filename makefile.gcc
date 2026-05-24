@@ -1,0 +1,71 @@
+#
+# Makefile for the Rijndael algorithm using GCC-based compilers
+#
+
+CC=	gcc
+CFLAGS=	-O2 -pedantic -Wall
+# Для современных процессоров можно использовать -O3 вместо -O6
+# -mcpu=pentiumpro устарело, используем более общие флаги
+
+OBJ=	rijndael-alg-ref.o rijndael-api-ref.o
+TRACE_OBJ=
+
+#
+# Rules
+#
+
+all:	rijndaeltest-ref.exe rijndael-cli.exe
+
+#
+# Dependencies
+# 
+
+rijndael-alg-ref.o:	rijndael-alg-ref.c rijndael-alg-ref.h
+	$(CC) $(CFLAGS) -c rijndael-alg-ref.c
+
+rijndael-api-ref.o:	rijndael-api-ref.c rijndael-api-ref.h
+	$(CC) $(CFLAGS) -c rijndael-api-ref.c
+
+rijndaeltest-ref.o:	rijndaeltest-ref.c rijndael-api-ref.h
+	$(CC) $(CFLAGS) -c rijndaeltest-ref.c
+
+rijndaeltest-ref.exe:	rijndaeltest-ref.o $(OBJ)
+	$(CC) $(CFLAGS) -o rijndaeltest-ref.exe rijndaeltest-ref.o $(OBJ)
+
+rijndael-cli.o:	rijndael-cli.c rijndael-api-ref.h
+	$(CC) $(CFLAGS) -c rijndael-cli.c
+
+rijndael-cli.exe:	rijndael-cli.o $(OBJ)
+	$(CC) $(CFLAGS) -o rijndael-cli.exe rijndael-cli.o $(OBJ)
+
+#
+# Run the Tests
+#
+runtests: all
+	-rijndaeltest-ref.exe
+
+#
+# Clean
+#
+clean:
+	-del *.o
+
+cleanexes:
+	-del rijndaeltest-ref.exe
+	-del rijndael-cli.exe
+
+cleantests:
+	-del ecb_vk.txt
+	-del ecb_vt.txt
+	-del ecb_tbl.txt
+	-del ecb_ivt.txt
+	-del ecb_e_m.txt
+	-del ecb_d_m.txt
+	-del cbc_e_m.txt
+	-del cbc_d_m.txt
+
+cleanall: clean cleanexes cleantests
+
+#
+# End Of Makefile
+#
